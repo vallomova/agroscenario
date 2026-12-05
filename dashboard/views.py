@@ -5,9 +5,12 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 
 from .services import (
+    get_comparison_regions,
     get_custom_region_scenario_result,
     get_filter_options,
+    get_region_comparison,
     get_region_scenario_result,
+    get_regional_profile,
     load_scenario_data,
 )
 
@@ -109,6 +112,10 @@ def get_dashboard_data(request):
         "custom_ranges": CUSTOM_RANGES,
         "parameter_error": parameter_error,
         "result": result,
+        "regional_profile": get_regional_profile(
+            selected_region,
+            selected_year,
+        ),
     }
 
 
@@ -116,6 +123,46 @@ def index(request):
     """Главная аналитическая страница AgroScenario."""
 
     context = get_dashboard_data(request)
+
+    comparison_regions = get_comparison_regions()
+
+    default_a = (
+        "Ростовская область"
+        if "Ростовская область" in comparison_regions
+        else comparison_regions[0]
+    )
+    default_b = (
+        "Краснодарский край"
+        if "Краснодарский край" in comparison_regions
+        else comparison_regions[1]
+    )
+
+    selected_compare_a = request.GET.get("compare_a", default_a)
+    selected_compare_b = request.GET.get("compare_b", default_b)
+
+    region_comparison = None
+    comparison_error = None
+
+    if request.GET.get("compare") == "1":
+        if selected_compare_a not in comparison_regions:
+            comparison_error = "Первый регион отсутствует в рейтинге 2024 года."
+        elif selected_compare_b not in comparison_regions:
+            comparison_error = "Второй регион отсутствует в рейтинге 2024 года."
+        elif selected_compare_a == selected_compare_b:
+            comparison_error = "Выбери два разных региона."
+        else:
+            region_comparison = get_region_comparison(
+                selected_compare_a,
+                selected_compare_b,
+            )
+
+    context.update({
+        "comparison_regions": comparison_regions,
+        "selected_compare_a": selected_compare_a,
+        "selected_compare_b": selected_compare_b,
+        "region_comparison": region_comparison,
+        "comparison_error": comparison_error,
+    })
 
     return render(
         request,

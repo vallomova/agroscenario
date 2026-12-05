@@ -4,6 +4,7 @@ from django.urls import reverse
 from .services import (
     get_custom_region_scenario_result,
     get_filter_options,
+    get_region_comparison,
     get_region_scenario_result,
     load_scenario_data,
 )
@@ -299,3 +300,94 @@ class AgroScenarioTests(SimpleTestCase):
         )
 
         self.assertEqual(response.status_code, 400)
+
+
+    def test_region_comparison_calculates_potential_difference(self):
+        """Проверяем разницу потенциала двух регионов."""
+
+        result = get_region_comparison(
+            "Ростовская область",
+            "Краснодарский край",
+        )
+
+        self.assertAlmostEqual(
+            result["potential_difference"],
+            748.248138,
+            places=2,
+        )
+        self.assertEqual(
+            result["potential_leader"],
+            "Ростовская область",
+        )
+
+    def test_region_comparison_checks_clusters_and_crop_shares(self):
+        """Проверяем кластеры и структуру культур."""
+
+        result = get_region_comparison(
+            "Ростовская область",
+            "Краснодарский край",
+        )
+
+        self.assertEqual(result["region_a"]["cluster"], 2)
+        self.assertEqual(result["region_b"]["cluster"], 2)
+
+        self.assertEqual(len(result["crop_comparisons"]), 4)
+
+        for region in [result["region_a"], result["region_b"]]:
+            total_share = sum(
+                crop["share"] for crop in region["crops"]
+            )
+            self.assertAlmostEqual(total_share, 100, places=6)
+
+    def test_region_comparison_rejects_same_region(self):
+        """Нельзя сравнивать регион с самим собой."""
+
+        with self.assertRaises(ValueError):
+            get_region_comparison(
+                "Ростовская область",
+                "Ростовская область",
+            )
+
+    def test_region_comparison_is_displayed_on_dashboard(self):
+        """Проверяем передачу сравнения в шаблон Django."""
+
+        response = self.client.get(
+            reverse("dashboard:index"),
+            {
+                "compare": "1",
+                "compare_a": "Ростовская область",
+                "compare_b": "Краснодарский край",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(
+            response.context["region_comparison"]
+        )
+
+    def test_region_comparison_detects_different_clusters(self):
+        """Проверяем сравнение регионов из разных кластеров."""
+
+        result = get_region_comparison(
+            "Ростовская область",
+            "Амурская область",
+        )
+
+        self.assertEqual(result["region_a"]["cluster"], 2)
+        self.assertEqual(result["region_b"]["cluster"], 3)
+
+        soy = next(
+            crop for crop in result["crop_comparisons"]
+            if crop["name"] == "Соя"
+        )
+
+        self.assertAlmostEqual(
+            soy["share_difference"],
+            90.58,
+            places=2,
+        )
+
+        self.assertIn(
+            "разным кластерам",
+            result["cluster_message"],
+        )

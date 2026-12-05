@@ -454,3 +454,300 @@ def get_custom_region_scenario_result(
         all_four_results_available=False,
         custom_shares=custom_shares,
     )
+
+
+def get_regional_profile(region, year):
+    """Формирует региональный профиль по итогам исследования за 2024 год."""
+
+    if int(year) != 2024:
+        return {
+            "available": False,
+            "message": (
+                "Региональная кластеризация и рейтинг подготовлены "
+                "для 2024 года."
+            ),
+        }
+
+    ranking_file = (
+        Path(settings.BASE_DIR)
+        / "data" / "processed"
+        / "regional_biomass_ranking_2024.csv"
+    )
+    membership_file = (
+        Path(settings.BASE_DIR)
+        / "data" / "processed"
+        / "hellinger_region_membership_k3_2024.csv"
+    )
+
+    ranking = pd.read_csv(ranking_file)
+    membership = pd.read_csv(membership_file)
+
+    crop_names = {
+        "wheat_share": "Пшеница",
+        "sunflower_share": "Подсолнечник",
+        "soy_share": "Соя",
+        "rapeseed_share": "Рапс",
+    }
+
+    rank_rows = ranking[ranking["region"] == region]
+    member_rows = membership[membership["region"] == region]
+
+    if rank_rows.empty and member_rows.empty:
+        return {
+            "available": False,
+            "message": "Для региона нет данных в рейтинге и кластеризации.",
+        }
+
+    profile = {
+        "available": True,
+        "ranking_available": False,
+        "cluster_available": False,
+    }
+
+    if not rank_rows.empty:
+        rank_row = rank_rows.iloc[0]
+        rank = int(rank_row["rank_base"])
+        tied_count = int((ranking["rank_base"] == rank).sum())
+
+        profile.update({
+            "ranking_available": True,
+            "rank": rank,
+            "rank_population": len(ranking),
+            "rank_tie_count": tied_count,
+            "total_potential": float(
+                rank_row["total_dry_residue_base_th_t"]
+            ),
+        })
+
+    if member_rows.empty:
+        profile["message"] = (
+            "Регион присутствует в рейтинге потенциала, "
+            "но отсутствует в выборке кластеризации 2024 года."
+        )
+        return profile
+
+    member = member_rows.iloc[0]
+    cluster_id = int(member["cluster"])
+    cluster_members = membership[
+        membership["cluster"] == cluster_id
+    ]
+
+    comparisons = []
+
+    for column, name in crop_names.items():
+        region_share = float(member[column]) * 100
+        cluster_share = (
+            float(cluster_members[column].mean()) * 100
+        )
+
+        comparisons.append({
+            "name": name,
+            "region_share": region_share,
+            "cluster_share": cluster_share,
+            "difference": region_share - cluster_share,
+        })
+
+    dominant = max(
+        comparisons,
+        key=lambda item: item["region_share"],
+    )
+
+    cluster_dominant = max(
+        comparisons,
+        key=lambda item: item["cluster_share"],
+    )
+
+    difference = dominant["difference"]
+
+    if difference > 0:
+        interpretation = (
+            f'Доля культуры «{dominant["name"]}» выше среднего '
+            f'по кластеру на {difference:.2f} процентного пункта.'
+        )
+    elif difference < 0:
+        interpretation = (
+            f'Доля культуры «{dominant["name"]}» ниже среднего '
+            f'по кластеру на {abs(difference):.2f} процентного пункта.'
+        )
+    else:
+        interpretation = (
+            f'Доля культуры «{dominant["name"]}» совпадает '
+            f'со средним значением по кластеру.'
+        )
+
+    profile.update({
+        "cluster_available": True,
+        "cluster": cluster_id,
+        "cluster_size": len(cluster_members),
+        "dominant_crop": dominant["name"],
+        "dominant_share": dominant["region_share"],
+        "cluster_dominant_crop": cluster_dominant["name"],
+        "comparisons": comparisons,
+        "interpretation": interpretation,
+    })
+
+    return profile
+
+
+def get_region_comparison(region_a, region_b):
+    """Сравнивает два региона по данным рейтинга и кластеризации за 2024 год."""
+
+    if region_a == region_b:
+        raise ValueError("Для сравнения необходимо выбрать два разных региона.")
+
+    base_dir = Path(settings.BASE_DIR) / "data" / "processed"
+
+    ranking = pd.read_csv(
+        base_dir / "regional_biomass_ranking_2024.csv"
+    )
+    membership = pd.read_csv(
+        base_dir / "hellinger_region_membership_k3_2024.csv"
+    )
+
+    crop_columns = [
+        ("Пшеница", "wheat_dry_residue_base_th_t"),
+        ("Подсолнечник", "sunflower_dry_residue_est_th_t"),
+        ("Соя", "soy_dry_residue_est_th_t"),
+        ("Рапс", "rapeseed_dry_residue_proxy_th_t"),
+    ]
+
+    def get_region_data(name):
+        rows = ranking[ranking["region"] == name]
+
+        if rows.empty:
+            raise ValueError(
+                f"Регион «{name}» отсутствует в рейтинге 2024 года."
+            )
+
+        row = rows.iloc[0]
+        total = float(row["total_dry_residue_base_th_t"])
+
+        crops = []
+
+        for crop_name, column in crop_columns:
+            potential = float(row[column])
+
+            crops.append({
+                "name": crop_name,
+                "potential": potential,
+                "share": potential / total * 100 if total else 0,
+            })
+
+        dominant = max(crops, key=lambda crop: crop["share"])
+
+        cluster_rows = membership[membership["region"] == name]
+        cluster = (
+            int(cluster_rows.iloc[0]["cluster"])
+            if not cluster_rows.empty
+            else None
+        )
+
+        return {
+            "name": name,
+            "rank": int(row["rank_base"]),
+            "potential": total,
+            "cluster": cluster,
+            "dominant_crop": dominant["name"],
+            "crops": crops,
+        }
+
+    first = get_region_data(region_a)
+    second = get_region_data(region_b)
+
+    crop_comparisons = []
+
+    for crop_a, crop_b in zip(first["crops"], second["crops"]):
+        crop_comparisons.append({
+            "name": crop_a["name"],
+            "potential_a": crop_a["potential"],
+            "potential_b": crop_b["potential"],
+            "share_a": crop_a["share"],
+            "share_b": crop_b["share"],
+            "share_difference": crop_b["share"] - crop_a["share"],
+        })
+
+    potential_difference = (
+        first["potential"] - second["potential"]
+    )
+
+    higher = first if potential_difference >= 0 else second
+    lower = second if potential_difference >= 0 else first
+
+    potential_difference_pct = (
+        abs(potential_difference) / lower["potential"] * 100
+        if lower["potential"]
+        else None
+    )
+
+    strongest_difference = max(
+        crop_comparisons,
+        key=lambda item: abs(item["share_difference"]),
+    )
+
+    if first["cluster"] is None or second["cluster"] is None:
+        cluster_message = (
+            "Для одного или обоих регионов отсутствует принадлежность "
+            "к итоговой кластеризационной выборке."
+        )
+    elif first["cluster"] == second["cluster"]:
+        cluster_message = (
+            f'Оба региона относятся к кластеру {first["cluster"]}. '
+            "При этом их доли отдельных культур могут различаться."
+        )
+    else:
+        cluster_message = (
+            f'Регионы относятся к разным кластерам: '
+            f'{first["cluster"]} и {second["cluster"]}.'
+        )
+
+    direction = (
+        "выше"
+        if strongest_difference["share_difference"] > 0
+        else "ниже"
+    )
+
+    structure_message = (
+        f'Наибольшее различие наблюдается по культуре '
+        f'«{strongest_difference["name"]}»: её доля в регионе '
+        f'«{second["name"]}» {direction} на '
+        f'{abs(strongest_difference["share_difference"]):.2f} '
+        "процентного пункта относительно первого региона."
+    )
+
+    return {
+        "year": 2024,
+        "region_a": first,
+        "region_b": second,
+        "crop_comparisons": crop_comparisons,
+        "potential_difference": potential_difference,
+        "potential_difference_pct": potential_difference_pct,
+        "potential_leader": higher["name"],
+        "cluster_message": cluster_message,
+        "structure_message": structure_message,
+    }
+
+
+
+def get_comparison_regions():
+    """Возвращает регионы с готовыми оценками за 2024 год."""
+
+    path = (
+        Path(settings.BASE_DIR)
+        / "data" / "processed"
+        / "regional_biomass_ranking_2024.csv"
+    )
+
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Файл рейтинга не найден: {path}"
+        )
+
+    df = pd.read_csv(path)
+
+    if "region" not in df.columns:
+        raise ValueError("В таблице рейтинга отсутствует столбец region.")
+
+    return sorted(
+        df["region"].dropna().unique().tolist(),
+        key=str.casefold,
+    )

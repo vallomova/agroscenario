@@ -38,6 +38,8 @@
         <a href="#overview">Обзор</a>
         <a href="#parameters">Параметры</a>
         <a href="#results">Сценарный расчёт</a>
+        <a href="#regional-profile">Профиль региона</a>
+        <a href="#regional-comparison">Сравнение</a>
         <a href="#crops">Культуры</a>
         <a href="#analytics">Аналитика</a>
         <a href="#clustering">Кластеризация</a>
@@ -462,13 +464,394 @@
     </section>
 
 
+    <!-- РЕГИОНАЛЬНЫЙ ПРОФИЛЬ -->
+
+    <section class="section" id="regional-profile">
+
+        <div class="section-head">
+            <div class="section-no">03</div>
+
+            <div>
+                <h2 class="section-title">
+                    Региональный профиль
+                </h2>
+                <p class="section-caption">
+                    Положение территории в рейтинге и сравнение
+                    структуры биомассы со средним профилем кластера.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                REGIONAL INTELLIGENCE
+            </div>
+        </div>
+
+        {% if regional_profile.available %}
+
+            <div class="regional-profile-grid">
+
+                {% if regional_profile.ranking_available %}
+                    <div class="regional-stat-card">
+                        <span class="regional-stat-label">
+                            Место в рейтинге
+                        </span>
+                        <strong class="regional-stat-number">
+                            {{ regional_profile.rank }}
+                        </strong>
+                        <p>
+                            из {{ regional_profile.rank_population }} территорий
+                        </p>
+
+                        {% if regional_profile.rank_tie_count > 1 %}
+                            <small>
+                                Это место делят
+                                {{ regional_profile.rank_tie_count }} территорий.
+                            </small>
+                        {% endif %}
+                    </div>
+
+                    <div class="regional-stat-card">
+                        <span class="regional-stat-label">
+                            Теоретический потенциал
+                        </span>
+                        <strong class="regional-stat-number">
+                            {{ regional_profile.total_potential|floatformat:2 }}
+                        </strong>
+                        <p>тыс. тонн сухих растительных остатков</p>
+                    </div>
+                {% endif %}
+
+                {% if regional_profile.cluster_available %}
+
+                    <div class="regional-cluster-card">
+                        <div>
+                            <span class="regional-stat-label">
+                                Типология региона · 2024
+                            </span>
+                            <strong class="regional-cluster-number">
+                                Кластер {{ regional_profile.cluster }}
+                            </strong>
+                            <p>
+                                {{ regional_profile.cluster_size }} регионов
+                                в группе · K-Means / Hellinger
+                            </p>
+                        </div>
+
+                        <div class="regional-cluster-facts">
+                            <div>
+                                <span>Ведущая культура региона</span>
+                                <strong>{{ regional_profile.dominant_crop }}</strong>
+                                <small>
+                                    {{ regional_profile.dominant_share|floatformat:1 }}%
+                                    структуры
+                                </small>
+                            </div>
+
+                            <div>
+                                <span>Ведущая культура кластера</span>
+                                <strong>
+                                    {{ regional_profile.cluster_dominant_crop }}
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            {% if regional_profile.cluster_available %}
+
+                <div class="regional-comparison-card">
+                    <div class="regional-comparison-heading">
+                        <div>
+                            <span class="regional-stat-label">
+                                COMPOSITION ANALYSIS
+                            </span>
+                            <h3>Структура биомассы региона и кластера</h3>
+                            <p>
+                                Сравнение долей культур в процентах.
+                                Разница указана в процентных пунктах.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="regional-legend">
+                        <span>
+                            <i class="legend-region"></i>
+                            Выбранный регион
+                        </span>
+                        <span>
+                            <i class="legend-cluster"></i>
+                            Среднее по кластеру
+                        </span>
+                    </div>
+
+                    <div class="regional-comparison-list">
+                        {% for item in regional_profile.comparisons %}
+                            <div class="regional-compare-row">
+                                <div class="regional-compare-heading">
+                                    <strong>{{ item.name }}</strong>
+                                    <span>
+                                        {{ item.region_share|floatformat:2 }}%
+                                        / {{ item.cluster_share|floatformat:2 }}%
+                                    </span>
+                                </div>
+
+                                <div class="regional-bars">
+                                    <div class="regional-bar-track">
+                                        <div
+                                            class="regional-bar region-bar"
+                                            style="width: {{ item.region_share|floatformat:2 }}%;">
+                                        </div>
+                                    </div>
+                                    <div class="regional-bar-track">
+                                        <div
+                                            class="regional-bar cluster-bar"
+                                            style="width: {{ item.cluster_share|floatformat:2 }}%;">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="regional-difference">
+                                    {{ item.difference|floatformat:2 }} п.п.
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="regional-interpretation">
+                        <span>АНАЛИТИЧЕСКОЕ НАБЛЮДЕНИЕ</span>
+                        <p>{{ regional_profile.interpretation }}</p>
+                    </div>
+
+                </div>
+
+            {% else %}
+                <div class="notice">
+                    <span class="notice-mark">i</span>
+                    <div>{{ regional_profile.message }}</div>
+                </div>
+            {% endif %}
+
+        {% else %}
+            <div class="notice">
+                <span class="notice-mark">i</span>
+                <div>{{ regional_profile.message }}</div>
+            </div>
+        {% endif %}
+
+    </section>
+
+
+    <!-- СРАВНЕНИЕ РЕГИОНОВ -->
+
+    <section class="section" id="regional-comparison">
+
+        <div class="section-head">
+            <div class="section-no">04</div>
+            <div>
+                <h2 class="section-title">Сравнение регионов</h2>
+                <p class="section-caption">
+                    Сопоставление теоретического потенциала и структуры
+                    растительных остатков двух территорий за 2024 год.
+                </p>
+            </div>
+            <div class="section-aside">REGIONAL COMPARISON</div>
+        </div>
+
+        <form method="get" class="comparison-form">
+
+            <input type="hidden" name="region" value="{{ selected_region }}">
+            <input type="hidden" name="year" value="{{ selected_year }}">
+            <input type="hidden" name="scenario" value="{{ selected_scenario }}">
+            <input type="hidden" name="wheat_share" value="{{ custom_shares.wheat }}">
+            <input type="hidden" name="sunflower_share" value="{{ custom_shares.sunflower }}">
+            <input type="hidden" name="rapeseed_share" value="{{ custom_shares.rapeseed }}">
+
+            <div class="comparison-selects">
+
+                <div class="field">
+                    <label for="compare_a">Первый регион</label>
+                    <select name="compare_a" id="compare_a">
+                        {% for region in comparison_regions %}
+                            <option value="{{ region }}"
+                                {% if region == selected_compare_a %}selected{% endif %}>
+                                {{ region }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="comparison-divider">VS</div>
+
+                <div class="field">
+                    <label for="compare_b">Второй регион</label>
+                    <select name="compare_b" id="compare_b">
+                        {% for region in comparison_regions %}
+                            <option value="{{ region }}"
+                                {% if region == selected_compare_b %}selected{% endif %}>
+                                {{ region }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" name="compare" value="1"
+                    class="calculate-button comparison-button">
+                Сравнить регионы
+            </button>
+
+        </form>
+
+        {% if comparison_error %}
+            <div class="notice">
+                <span class="notice-mark">!</span>
+                <div>{{ comparison_error }}</div>
+            </div>
+        {% endif %}
+
+        {% if region_comparison %}
+
+            <div class="comparison-result">
+
+                <div class="comparison-region-cards">
+
+                    <article class="comparison-region-card">
+                        <span class="regional-stat-label">
+                            ПЕРВЫЙ РЕГИОН
+                        </span>
+                        <h3>{{ region_comparison.region_a.name }}</h3>
+                        <strong class="comparison-potential">
+                            {{ region_comparison.region_a.potential|floatformat:2 }}
+                        </strong>
+                        <span class="comparison-unit">тыс. тонн</span>
+                        <div class="comparison-meta">
+                            <span>Место в рейтинге</span>
+                            <strong>{{ region_comparison.region_a.rank }}</strong>
+                            <span>Ведущая культура</span>
+                            <strong>{{ region_comparison.region_a.dominant_crop }}</strong>
+                            <span>Кластер</span>
+                            <strong>
+                                {% if region_comparison.region_a.cluster %}
+                                    {{ region_comparison.region_a.cluster }}
+                                {% else %}
+                                    Нет данных
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </article>
+
+                    <article class="comparison-region-card">
+                        <span class="regional-stat-label">
+                            ВТОРОЙ РЕГИОН
+                        </span>
+                        <h3>{{ region_comparison.region_b.name }}</h3>
+                        <strong class="comparison-potential">
+                            {{ region_comparison.region_b.potential|floatformat:2 }}
+                        </strong>
+                        <span class="comparison-unit">тыс. тонн</span>
+                        <div class="comparison-meta">
+                            <span>Место в рейтинге</span>
+                            <strong>{{ region_comparison.region_b.rank }}</strong>
+                            <span>Ведущая культура</span>
+                            <strong>{{ region_comparison.region_b.dominant_crop }}</strong>
+                            <span>Кластер</span>
+                            <strong>
+                                {% if region_comparison.region_b.cluster %}
+                                    {{ region_comparison.region_b.cluster }}
+                                {% else %}
+                                    Нет данных
+                                {% endif %}
+                            </strong>
+                        </div>
+                    </article>
+
+                </div>
+
+                <div class="comparison-difference">
+                    <span>РАЗНИЦА В ТЕОРЕТИЧЕСКОМ ПОТЕНЦИАЛЕ</span>
+                    <strong>
+                        {{ region_comparison.potential_difference|floatformat:2 }}
+                        тыс. тонн
+                    </strong>
+                    <p>
+                        Более высокий потенциал:
+                        {{ region_comparison.potential_leader }}
+                    </p>
+                </div>
+
+                <div class="regional-comparison-card">
+                    <span class="regional-stat-label">
+                        CROP STRUCTURE / 2024
+                    </span>
+                    <h3>Сравнение структуры культур</h3>
+
+                    <div class="regional-legend">
+                        <span><i class="legend-region"></i>
+                            {{ region_comparison.region_a.name }}</span>
+                        <span><i class="legend-cluster"></i>
+                            {{ region_comparison.region_b.name }}</span>
+                    </div>
+
+                    <div class="regional-comparison-list">
+                        {% for crop in region_comparison.crop_comparisons %}
+                            <div class="regional-compare-row">
+                                <div class="regional-compare-heading">
+                                    <strong>{{ crop.name }}</strong>
+                                    <span>
+                                        {{ crop.share_a|floatformat:2 }}%
+                                        / {{ crop.share_b|floatformat:2 }}%
+                                    </span>
+                                </div>
+
+                                <div class="regional-bars">
+                                    <div class="regional-bar-track">
+                                        <div class="regional-bar region-bar"
+                                            style="width: {{ crop.share_a|floatformat:2 }}%;">
+                                        </div>
+                                    </div>
+                                    <div class="regional-bar-track">
+                                        <div class="regional-bar cluster-bar"
+                                            style="width: {{ crop.share_b|floatformat:2 }}%;">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="regional-difference">
+                                    {{ crop.share_difference|floatformat:2 }} п.п.
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="regional-interpretation">
+                        <span>КЛАСТЕРНОЕ СХОДСТВО</span>
+                        <p>{{ region_comparison.cluster_message }}</p>
+                    </div>
+
+                    <div class="regional-interpretation">
+                        <span>АНАЛИТИЧЕСКОЕ НАБЛЮДЕНИЕ</span>
+                        <p>{{ region_comparison.structure_message }}</p>
+                    </div>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
     <!-- КУЛЬТУРЫ -->
 
     <section class="section" id="crops">
 
         <div class="section-head">
 
-            <div class="section-no">03</div>
+            <div class="section-no">05</div>
 
             <div>
                 <h2 class="section-title">
@@ -639,7 +1022,7 @@
 
         <div class="section-head">
 
-            <div class="section-no">04</div>
+            <div class="section-no">06</div>
 
             <div>
                 <h2 class="section-title">
@@ -785,7 +1168,7 @@
 
         <div class="section-head">
 
-            <div class="section-no">05</div>
+            <div class="section-no">07</div>
 
             <div>
                 <h2 class="section-title">
@@ -907,7 +1290,7 @@
 
         <div class="section-head">
 
-            <div class="section-no">06</div>
+            <div class="section-no">08</div>
 
             <div>
                 <h2 class="section-title">
