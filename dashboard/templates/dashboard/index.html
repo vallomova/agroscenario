@@ -129,9 +129,6 @@
                 </p>
             </div>
 
-            <div class="section-aside">
-                INPUT / MODEL
-            </div>
 
         </div>
 
@@ -448,9 +445,6 @@
                 </p>
             </div>
 
-            <div class="section-aside">
-                REGIONAL INTELLIGENCE
-            </div>
         </div>
 
         {% if regional_profile.available %}
@@ -585,7 +579,7 @@
                     </div>
 
                     <div class="regional-interpretation">
-                        <span>АНАЛИТИЧЕСКОЕ НАБЛЮДЕНИЕ</span>
+                        <span>Наблюдение</span>
                         <p>{{ regional_profile.interpretation }}</p>
                     </div>
 
@@ -683,7 +677,7 @@
 
                     <article class="comparison-region-card">
                         <span class="regional-stat-label">
-                            ПЕРВЫЙ РЕГИОН
+                            Первый регион
                         </span>
                         <h3>{{ region_comparison.region_a.name }}</h3>
                         <strong class="comparison-potential">
@@ -708,7 +702,7 @@
 
                     <article class="comparison-region-card">
                         <span class="regional-stat-label">
-                            ВТОРОЙ РЕГИОН
+                            Второй регион
                         </span>
                         <h3>{{ region_comparison.region_b.name }}</h3>
                         <strong class="comparison-potential">
@@ -787,12 +781,12 @@
                     </div>
 
                     <div class="regional-interpretation">
-                        <span>КЛАСТЕРНОЕ СХОДСТВО</span>
+                        <span>Сходство кластеров</span>
                         <p>{{ region_comparison.cluster_message }}</p>
                     </div>
 
                     <div class="regional-interpretation">
-                        <span>АНАЛИТИЧЕСКОЕ НАБЛЮДЕНИЕ</span>
+                        <span>Наблюдение</span>
                         <p>{{ region_comparison.structure_message }}</p>
                     </div>
                 </div>
@@ -1115,13 +1109,90 @@
         </div>
 
 
+        <div class="field-explorer" id="field-explorer"
+             data-region="{{ result.region|escape }}"
+             data-year="{{ result.year }}"
+             data-scenario="{{ result.scenario_name|escape }}">
+            <div class="field-explorer-heading">
+                <div>
+                    <h3>Модель регионального поля</h3>
+                    <p id="field-context">{{ result.region }} · {{ result.year }} · {{ result.scenario_name }}</p>
+                </div>
+                <div class="field-explorer-actions">
+                    <button class="field-control-button" type="button" id="field-roots-toggle">Показать корни</button>
+                    <button class="field-control-button" type="button" id="field-reset">Сбросить вид</button>
+                </div>
+            </div>
+
+            <div class="field-explorer-layout">
+                <div class="field-stage" id="field-stage">
+                    <div class="field-fallback" id="field-fallback">Подготовка 3D-поля…</div>
+                    <div class="field-stage-hint">Перетаскивание — вращение · Колесо — приближение · Выбранный участок отмечен двойной золотистой рамкой</div>
+                </div>
+
+                <aside class="field-data-panel" aria-live="polite">
+                    <div class="field-data-context">Выбранный участок</div>
+                    <h4 id="field-crop-name">—</h4>
+                    <div class="field-data-region">
+                        <span>Регион</span>
+                        <strong id="field-region-name">{{ result.region }}</strong>
+                    </div>
+                    <div class="field-data-metrics">
+                        <div>
+                            <span>Потенциал</span>
+                            <strong id="field-potential">—</strong>
+                            <small>тыс. тонн</small>
+                        </div>
+                        <div>
+                            <span>Изъятие</span>
+                            <strong id="field-removed">—</strong>
+                            <small>тыс. тонн</small>
+                        </div>
+                        <div>
+                            <span>Остаётся</span>
+                            <strong id="field-retained">—</strong>
+                            <small>тыс. тонн</small>
+                        </div>
+                        <div>
+                            <span>Доля в структуре</span>
+                            <strong id="field-share">—</strong>
+                        </div>
+                    </div>
+                    <div class="field-crop-switcher" id="field-crop-switcher" aria-label="Выбрать участок">
+                        {% for crop in result.crops %}
+                            <button type="button" data-field-crop="{{ crop.code }}" aria-pressed="false">{{ crop.name }}</button>
+                        {% endfor %}
+                    </div>
+                    <p class="field-data-note" id="field-status">Нажми на участок поля или выбери культуру в списке.</p>
+                </aside>
+            </div>
+            <p class="field-disclaimer">Схема условная: расположение участков не является картой посевов. Значения справа взяты из выбранного сценарного расчёта.</p>
+        </div>
+
+        <div class="scenario-chart-card">
+            <div class="scenario-chart-heading">
+                <div>
+                    <h3>Состав сценарной оценки</h3>
+                    <p>Нажми на культуру, чтобы связать график с 3D-моделью.</p>
+                </div>
+                <span class="scenario-chart-context">{{ result.region }} · {{ result.year }}</span>
+            </div>
+            <div class="scenario-chart-legend" aria-label="Обозначения графика">
+                <span><i class="scenario-legend-removed"></i>Условно изымается</span>
+                <span><i class="scenario-legend-retained"></i>Остаётся на поле</span>
+                <span><i class="scenario-legend-unknown"></i>Не рассчитано</span>
+            </div>
+            <div class="scenario-chart-bars" id="scenario-chart-bars" aria-label="Потенциал и распределение по культурам"></div>
+            <p class="scenario-chart-note">Показан теоретический потенциал и его сценарное распределение. Неизвестные коэффициенты не заменяются нулём.</p>
+        </div>
+
         <div class="chart-grid">
 
             <article class="chart-card wide">
 
                 <div class="chart-meta">
                     <div>
-                        <div class="chart-no">ИССЛЕДОВАНИЕ 01</div>
+
 
                         <h3>
                             Динамика условного изъятия
@@ -1146,7 +1217,7 @@
 
                 </a>
 
-                <span class="chart-link">Увеличить график</span>
+                <span class="chart-link">Развернуть ↗</span>
 
             </article>
 
@@ -1155,7 +1226,7 @@
 
                 <div class="chart-meta">
                     <div>
-                        <div class="chart-no">ИССЛЕДОВАНИЕ 02</div>
+
 
                         <h3>
                             Сравнение сценариев
@@ -1180,7 +1251,7 @@
 
                 </a>
 
-                <span class="chart-link">Увеличить график</span>
+                <span class="chart-link">Развернуть ↗</span>
 
             </article>
 
@@ -1189,7 +1260,7 @@
 
                 <div class="chart-meta">
                     <div>
-                        <div class="chart-no">ИССЛЕДОВАНИЕ 03</div>
+
 
                         <h3>
                             Рейтинг регионов
@@ -1214,7 +1285,7 @@
 
                 </a>
 
-                <span class="chart-link">Увеличить график</span>
+                <span class="chart-link">Развернуть ↗</span>
 
             </article>
 
@@ -1428,6 +1499,7 @@
 }
 </script>
 <script type="module" src="{% static 'dashboard/js/crop-model.js' %}"></script>
+<script type="module" src="{% static 'dashboard/js/field-model.js' %}"></script>
 
 </body>
 </html>

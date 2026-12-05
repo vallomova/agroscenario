@@ -210,6 +210,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
+    window.addEventListener("agro:crop-request", (event) => {
+        const requestedCode = event.detail?.code;
+        const requestedIndex = crops.findIndex((crop) => crop.code === requestedCode);
+        if (requestedIndex >= 0) selectCrop(requestedIndex);
+    });
+
     // Выбор сектора непосредственно на диаграмме.
     function selectDonutSector(event) {
         const rect = donut.getBoundingClientRect();
@@ -276,4 +282,106 @@ document.addEventListener("DOMContentLoaded", () => {
             activateClusterTab(tabs[nextIndex].dataset.clusterTab, true);
         });
     });
+});
+
+
+/* ИНТЕРАКТИВНАЯ ДИАГРАММА СЦЕНАРНОГО РАСПРЕДЕЛЕНИЯ */
+document.addEventListener("DOMContentLoaded", () => {
+    const dataElement = document.getElementById("crop-chart-data");
+    const chart = document.getElementById("scenario-chart-bars");
+    if (!dataElement || !chart) return;
+
+    let crops;
+    try {
+        crops = JSON.parse(dataElement.textContent);
+    } catch (error) {
+        console.error("Не удалось загрузить данные для сценарной диаграммы:", error);
+        return;
+    }
+
+    const numberOrNull = (value) => {
+        if (value === null || value === undefined || value === "") return null;
+        const number = Number(value);
+        return Number.isFinite(number) ? number : null;
+    };
+    const format = new Intl.NumberFormat("ru-RU", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+    const maximumPotential = Math.max(
+        ...crops.map((crop) => numberOrNull(crop.potential) ?? 0),
+        0
+    );
+    const rows = new Map();
+
+    crops.forEach((crop) => {
+        const potential = numberOrNull(crop.potential);
+        const removed = numberOrNull(crop.removed);
+        const retained = numberOrNull(crop.retained);
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "scenario-bar-row";
+        row.dataset.cropCode = crop.code;
+        row.setAttribute("aria-pressed", "false");
+        row.setAttribute("aria-label", `Выбрать ${crop.name} в сценарной диаграмме`);
+
+        const name = document.createElement("span");
+        name.className = "scenario-bar-name";
+        name.textContent = crop.name;
+
+        const track = document.createElement("span");
+        track.className = "scenario-bar-track";
+        track.setAttribute("aria-hidden", "true");
+
+        const value = document.createElement("span");
+        value.className = "scenario-bar-value";
+        value.textContent = potential === null ? "Нет данных" : `${format.format(potential)} тыс. т`;
+
+        if (potential !== null && maximumPotential > 0) {
+            if (removed !== null && retained !== null) {
+                const removedSegment = document.createElement("span");
+                removedSegment.className = "scenario-bar-segment is-removed";
+                removedSegment.style.width = `${Math.max(0, removed / maximumPotential * 100)}%`;
+                removedSegment.title = `Условно изымается: ${format.format(removed)} тыс. тонн`;
+
+                const retainedSegment = document.createElement("span");
+                retainedSegment.className = "scenario-bar-segment is-retained";
+                retainedSegment.style.width = `${Math.max(0, retained / maximumPotential * 100)}%`;
+                retainedSegment.title = `Остаётся на поле: ${format.format(retained)} тыс. тонн`;
+
+                track.append(removedSegment, retainedSegment);
+            } else {
+                const unknownSegment = document.createElement("span");
+                unknownSegment.className = "scenario-bar-segment is-unknown";
+                unknownSegment.style.width = `${Math.max(0, potential / maximumPotential * 100)}%`;
+                unknownSegment.title = "Потенциал известен, но сценарное распределение не рассчитано";
+                track.append(unknownSegment);
+            }
+        }
+
+        row.append(name, track, value);
+        row.addEventListener("click", () => {
+            const chip = Array.from(document.querySelectorAll(".crop-chip"))
+                .find((item) => crops[Number(item.dataset.cropIndex)]?.code === crop.code);
+            if (chip) {
+                chip.click();
+            } else {
+                window.dispatchEvent(new CustomEvent("agro:crop-request", { detail: { code: crop.code } }));
+            }
+        });
+        chart.appendChild(row);
+        rows.set(crop.code, row);
+    });
+
+    function markSelected(crop) {
+        const code = crop?.code;
+        rows.forEach((row, rowCode) => {
+            const active = rowCode === code;
+            row.classList.toggle("is-active", active);
+            row.setAttribute("aria-pressed", String(active));
+        });
+    }
+
+    window.addEventListener("agro:crop-selected", (event) => markSelected(event.detail));
+    markSelected(window.agroCropSelection || crops[0]);
 });
