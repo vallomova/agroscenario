@@ -1722,3 +1722,40 @@ body {
     }
 }
 
+
+/* Действия сценарной формы */
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.calculate-button.export-button {
+    border: 1px solid var(--olive);
+    background: var(--paper-light);
+    color: var(--forest);
+}
+
+.calculate-button.export-button:hover {
+    border-color: var(--forest);
+    background: var(--olive-light);
+    color: var(--forest);
+}
+
+.form-actions button:focus-visible {
+    outline: 2px solid var(--rust);
+    outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+    .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .form-actions .calculate-button {
+        width: 100%;
+    }
+}

@@ -248,9 +248,20 @@
                     </div>
                 {% endif %}
 
-                <button type="submit" class="calculate-button">
-                    Пересчитать сценарий
-                </button>
+                <div class="form-actions">
+                    <button type="submit" class="calculate-button">
+                        Пересчитать сценарий
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="calculate-button export-button"
+                        formaction="{% url 'dashboard:export_csv' %}"
+                        formmethod="get"
+                    >
+                        Скачать результаты CSV
+                    </button>
+                </div>
 
             </form>
 

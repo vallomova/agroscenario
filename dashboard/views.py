@@ -1,3 +1,7 @@
+import csv
+import io
+
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import render
 
 from .services import (
@@ -21,8 +25,8 @@ CUSTOM_RANGES = {
 }
 
 
-def index(request):
-    """Главная аналитическая страница AgroScenario."""
+def get_dashboard_data(request):
+    """Получает выбранные параметры и рассчитывает результаты."""
 
     df = load_scenario_data()
     options = get_filter_options(df)
@@ -94,7 +98,7 @@ def index(request):
             scenario_id=selected_scenario,
         )
 
-    context = {
+    return {
         "regions": regions,
         "years": years,
         "scenarios": scenarios,
@@ -107,4 +111,85 @@ def index(request):
         "result": result,
     }
 
-    return render(request, "dashboard/index.html", context)
+
+def index(request):
+    """Главная аналитическая страница AgroScenario."""
+
+    context = get_dashboard_data(request)
+
+    return render(
+        request,
+        "dashboard/index.html",
+        context,
+    )
+
+
+def export_csv(request):
+    """Выгружает результаты выбранного сценария в CSV."""
+
+    context = get_dashboard_data(request)
+
+    if (
+        context["selected_scenario"] == "custom"
+        and context["parameter_error"]
+    ):
+        return HttpResponseBadRequest(context["parameter_error"])
+
+    result = context["result"]
+
+    output = io.StringIO()
+    writer = csv.writer(output, delimiter=";", lineterminator="\n")
+
+    writer.writerow([
+        "Регион",
+        "Год",
+        "Сценарий",
+        "Культура",
+        "Теоретический потенциал, тыс. тонн",
+        "Доля изъятия, %",
+        "Условно изымаемая масса, тыс. тонн",
+        "Остаётся на поле, тыс. тонн",
+        "Статус расчёта",
+        "Источник коэффициента",
+    ])
+
+    for crop in result["crops"]:
+        writer.writerow([
+            result["region"],
+            result["year"],
+            result["scenario_name"],
+            crop["name"],
+            (
+                ""
+                if crop["potential"] is None
+                else f'{crop["potential"]:.2f}'
+            ),
+            (
+                ""
+                if crop["removal_share_pct"] is None
+                else f'{crop["removal_share_pct"]:.1f}'
+            ),
+            (
+                ""
+                if crop["removed"] is None
+                else f'{crop["removed"]:.2f}'
+            ),
+            (
+                ""
+                if crop["retained"] is None
+                else f'{crop["retained"]:.2f}'
+            ),
+            crop["status_name"],
+            crop["source_id"] or "",
+        ])
+
+    response = HttpResponse(
+        "\ufeff" + output.getvalue(),
+        content_type="text/csv; charset=utf-8",
+    )
+    response["Content-Disposition"] = (
+        f'attachment; filename="agroscenario_{result["year"]}_'
+        f'{result["scenario_id"]}.csv"'
+    )
+
+    return response

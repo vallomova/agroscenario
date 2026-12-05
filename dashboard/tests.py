@@ -205,3 +205,97 @@ class AgroScenarioTests(SimpleTestCase):
             response.context["custom_shares"]["wheat"],
             40,
         )
+
+    def test_export_csv_contains_all_four_crops(self):
+        """Экспорт включает четыре культуры и статус сои."""
+
+        import csv
+        import io
+
+        response = self.client.get(
+            reverse("dashboard:export_csv"),
+            {
+                "region": self.region,
+                "year": self.year,
+                "scenario": "reference",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(
+            response["Content-Type"].startswith("text/csv")
+        )
+
+        content = response.content.decode("utf-8-sig")
+        rows = list(csv.DictReader(
+            io.StringIO(content),
+            delimiter=";",
+        ))
+
+        self.assertEqual(len(rows), 4)
+
+        soy = next(row for row in rows if row["Культура"] == "Соя")
+
+        self.assertEqual(
+            soy["Статус расчёта"],
+            "Коэффициент не установлен",
+        )
+        self.assertEqual(
+            soy["Условно изымаемая масса, тыс. тонн"],
+            "",
+        )
+
+    def test_export_csv_uses_custom_parameters(self):
+        """В пользовательскую выгрузку попадают введённые коэффициенты."""
+
+        import csv
+        import io
+
+        response = self.client.get(
+            reverse("dashboard:export_csv"),
+            {
+                "region": self.region,
+                "year": self.year,
+                "scenario": "custom",
+                "wheat_share": "55",
+                "sunflower_share": "35",
+                "rapeseed_share": "40",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        content = response.content.decode("utf-8-sig")
+        rows = list(csv.DictReader(
+            io.StringIO(content),
+            delimiter=";",
+        ))
+
+        wheat = next(row for row in rows if row["Культура"] == "Пшеница")
+        sunflower = next(
+            row for row in rows
+            if row["Культура"] == "Подсолнечник"
+        )
+        rapeseed = next(row for row in rows if row["Культура"] == "Рапс")
+
+        self.assertEqual(wheat["Доля изъятия, %"], "55.0")
+        self.assertEqual(sunflower["Доля изъятия, %"], "35.0")
+        self.assertEqual(rapeseed["Доля изъятия, %"], "40.0")
+        self.assertEqual(wheat["Источник коэффициента"], "USER_ASSUMPTION")
+
+    def test_export_csv_rejects_invalid_custom_parameter(self):
+        """Экспорт не выполняется при коэффициенте вне диапазона."""
+
+        response = self.client.get(
+            reverse("dashboard:export_csv"),
+            {
+                "region": self.region,
+                "year": self.year,
+                "scenario": "custom",
+                "wheat_share": "99",
+                "sunflower_share": "35",
+                "rapeseed_share": "40",
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)

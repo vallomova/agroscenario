@@ -7,4 +7,5 @@ app_name = "dashboard"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("export/", views.export_csv, name="export_csv"),
 ]
