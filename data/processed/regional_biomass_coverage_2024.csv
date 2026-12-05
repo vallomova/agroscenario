@@ -1,0 +1,6 @@
+﻿indicator,available_regions,missing_regions,zero_regions,rank_basis
+Пшеница,78,7,9.0,All regions with a published value for this crop
+Подсолнечник,75,10,32.0,All regions with a published value for this crop
+Соя,72,13,25.0,All regions with a published value for this crop
+Рапс,82,3,20.0,All regions with a published value for this crop
+Общий итог по четырём культурам,59,26,,Only regions with non-missing values for all four crops

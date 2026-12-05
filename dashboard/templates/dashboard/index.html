@@ -1,0 +1,1003 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgroScenario — исследовательский атлас</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Lora:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}">
+</head>
+
+<body id="top">
+
+<header class="site-header">
+
+    <div class="masthead">
+
+        <a href="#top" class="wordmark">
+            <span class="wordmark-main">AGROSCENARIO</span>
+            <span class="wordmark-separator">/</span>
+            <span class="wordmark-sub">Research atlas</span>
+        </a>
+
+        <div class="issue-meta">
+            FIELD RESEARCH · 01 / 2026
+        </div>
+
+    </div>
+
+
+    <nav class="main-nav">
+
+        <a href="#overview">Обзор</a>
+        <a href="#parameters">Параметры</a>
+        <a href="#results">Сценарный расчёт</a>
+        <a href="#crops">Культуры</a>
+        <a href="#analytics">Аналитика</a>
+        <a href="#clustering">Кластеризация</a>
+        <a href="#methodology">Методика</a>
+
+    </nav>
+
+</header>
+
+
+<main class="page">
+
+    <!-- ВСТУПЛЕНИЕ -->
+
+    <section class="hero" id="overview">
+
+        <div>
+
+            <div class="kicker">
+                Исследование / Региональные ресурсы
+            </div>
+
+            <h1>
+                Растительные остатки —
+                <em>ресурс региона.</em>
+            </h1>
+
+            <p class="hero-description">
+                AgroScenario исследует теоретический потенциал
+                сельскохозяйственной биомассы, выявляет различия между
+                регионами и позволяет сравнивать сценарии её использования.
+            </p>
+
+        </div>
+
+
+        <aside class="hero-aside">
+
+            <div class="hero-aside-label">
+                Паспорт исследования
+            </div>
+
+            <div class="hero-aside-title">
+                Региональный анализ
+                сельскохозяйственных остатков
+            </div>
+
+            <div class="hero-facts">
+
+                <div class="hero-fact">
+                    <strong>85</strong>
+                    <span>Территорий</span>
+                </div>
+
+                <div class="hero-fact">
+                    <strong>06</strong>
+                    <span>Лет данных</span>
+                </div>
+
+                <div class="hero-fact">
+                    <strong>04</strong>
+                    <span>Культуры</span>
+                </div>
+
+                <div class="hero-fact">
+                    <strong>03</strong>
+                    <span>Варианта изъятия</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+    </section>
+
+
+    <!-- ПАРАМЕТРЫ -->
+
+    <section class="section" id="parameters">
+
+        <div class="section-head">
+
+            <div class="section-no">01</div>
+
+            <div>
+                <h2 class="section-title">
+                    Параметры исследования
+                </h2>
+
+                <p class="section-caption">
+                    Выберите территорию и условия моделирования.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                INPUT / MODEL
+            </div>
+
+        </div>
+
+
+        <div class="filter-sheet">
+
+            <form method="get" class="filters">
+
+                <div class="field">
+                    <label for="region">Регион исследования</label>
+
+                    <select name="region" id="region">
+                        {% for region in regions %}
+                            <option value="{{ region }}"
+                                {% if region == selected_region %}selected{% endif %}>
+                                {{ region }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label for="year">Год</label>
+
+                    <select name="year" id="year">
+                        {% for year in years %}
+                            <option value="{{ year }}"
+                                {% if year == selected_year %}selected{% endif %}>
+                                {{ year }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label for="scenario">Сценарий</label>
+
+                    <select name="scenario" id="scenario">
+                        {% for scenario in scenarios %}
+                            <option value="{{ scenario.id }}"
+                                {% if scenario.id == selected_scenario %}selected{% endif %}>
+                                {{ scenario.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+                {% if selected_scenario == "custom" %}
+                    <div class="custom-parameters">
+                        <h3>Параметры пользовательского сценария</h3>
+                        <p>
+                            Укажи долю условного изъятия в процентах.
+                            Значения ограничены диапазонами из научной литературы
+                            и не являются агрономическими нормативами.
+                        </p>
+
+                        {% if parameter_error %}
+                            <p class="parameter-error" role="alert">
+                                {{ parameter_error }}
+                            </p>
+                        {% endif %}
+
+                        <div class="custom-parameter-grid">
+                            <div class="field">
+                                <label for="wheat_share">Пшеница, % (15–60)</label>
+                                <input
+                                    type="number"
+                                    id="wheat_share"
+                                    name="wheat_share"
+                                    min="15"
+                                    max="60"
+                                    step="1"
+                                    value="{{ custom_shares.wheat|floatformat:0 }}"
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="sunflower_share">Подсолнечник, % (30–60)</label>
+                                <input
+                                    type="number"
+                                    id="sunflower_share"
+                                    name="sunflower_share"
+                                    min="30"
+                                    max="60"
+                                    step="1"
+                                    value="{{ custom_shares.sunflower|floatformat:0 }}"
+                                >
+                            </div>
+
+                            <div class="field">
+                                <label for="rapeseed_share">Рапс, % (30–50)</label>
+                                <input
+                                    type="number"
+                                    id="rapeseed_share"
+                                    name="rapeseed_share"
+                                    min="30"
+                                    max="50"
+                                    step="1"
+                                    value="{{ custom_shares.rapeseed|floatformat:0 }}"
+                                >
+                            </div>
+                        </div>
+
+                        <p class="parameter-note">
+                            Соя отображается отдельно: коэффициент её изъятия
+                            в принятой методике не установлен.
+                        </p>
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="calculate-button">
+                    Пересчитать сценарий
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ГЛАВНЫЙ РЕЗУЛЬТАТ -->
+
+    <section class="section" id="results">
+
+        <div class="section-head">
+
+            <div class="section-no">02</div>
+
+            <div>
+                <h2 class="section-title">
+                    Сценарная оценка
+                </h2>
+
+                <p class="section-caption">
+                    <strong>{{ result.region }}</strong>
+                    · {{ result.scenario_name }}
+                </p>
+            </div>
+
+            <div class="year-stamp">
+                {{ result.year }}
+            </div>
+
+        </div>
+
+
+        <div class="result-composition">
+
+            <div class="primary-result">
+
+                <div class="result-label">
+                    Условно изымаемая масса
+                </div>
+
+
+                <div>
+                    <strong class="primary-number">
+                        {% if result.removed_subtotal is not None %}
+                            {{ result.removed_subtotal|floatformat:2 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+
+                    <div class="primary-unit">
+                        тыс. тонн · по культурам с рассчитанным коэффициентом
+                    </div>
+                </div>
+
+
+                <div class="primary-footnote">
+                    Сценарный расчёт для выбранной территории и года.
+                    Это не оценка фактически собираемого сырья.
+                </div>
+
+            </div>
+
+
+            <div class="secondary-results">
+
+                <div class="secondary-result">
+
+                    <div class="result-label">
+                        Сопоставимый теоретический потенциал
+                    </div>
+
+                    <strong class="secondary-number">
+                        {% if result.potential_subtotal is not None %}
+                            {{ result.potential_subtotal|floatformat:2 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+
+                    <div class="secondary-unit">
+                        тыс. тонн · по культурам с рассчитанным сценарием
+                    </div>
+
+                </div>
+
+
+                <div class="secondary-result">
+
+                    <div class="result-label">
+                        Остаётся на поле
+                    </div>
+
+                    <strong class="secondary-number">
+                        {% if result.retained_subtotal is not None %}
+                            {{ result.retained_subtotal|floatformat:2 }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+
+                    <div class="secondary-unit">
+                        тыс. тонн · рассчитанные культуры
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if result.potential_excluded_from_comparable %}
+            <div class="excluded-note">
+                <div>
+                    <div class="excluded-note-label">
+                        Соя · вне сопоставимого итога
+                    </div>
+
+                    <div class="excluded-note-number">
+                        {{ result.potential_excluded_from_comparable|floatformat:2 }}
+                        тыс. тонн · {{ result.excluded_crops|join:", " }}
+                    </div>
+
+                    <p>
+                        {% if result.soy_status_code == "calculated" and result.soy_removal_share == 0 %}
+                            В базовом сценарии для сои принято отсутствие
+                            изъятия (0%). Её потенциал показан отдельно,
+                            чтобы сохранять сопоставимость итогов по трём культурам.
+                        {% else %}
+                            Теоретическая оценка известна, но коэффициент
+                            изъятия не установлен. Поэтому масса сои не включена
+                            в основные сценарные суммы.
+                        {% endif %}
+                    </p>
+                </div>
+
+                <div class="excluded-total">
+                    <span>Все доступные оценки</span>
+                    <strong>
+                        {{ result.potential_all_known|floatformat:2 }}
+                    </strong>
+                    <small>тыс. тонн</small>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="coverage-line">
+
+            <span class="coverage-text">
+                Полнота сценарного расчёта
+            </span>
+
+            <strong class="coverage-value">
+                {{ result.complete_count }} / {{ result.culture_count }} культуры
+            </strong>
+
+            <div class="coverage-track">
+                <div class="coverage-fill"
+                     style="width: {{ result.complete_pct }}%;">
+                </div>
+            </div>
+
+        </div>
+
+
+        {% if not result.all_four_results_available %}
+
+            <div class="notice">
+
+                <span class="notice-mark">!</span>
+
+                <div>
+                    <strong>
+                        Расчёт неполный
+                    </strong>
+
+                    Сценарные результаты рассчитаны для
+                    {{ result.complete_count }} из {{ result.culture_count }}
+                    исследуемых культур.
+
+                    {% if result.excluded_crops %}
+                        Для {{ result.excluded_crops|join:", " }}
+                        теоретический потенциал известен, но коэффициент
+                        изъятия не установлен.
+                    {% endif %}
+
+                    Неизвестные значения и коэффициенты не заменяются нулями.
+                    Сумма изъятия учитывает только культуры с полным результатом.
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- КУЛЬТУРЫ -->
+
+    <section class="section" id="crops">
+
+        <div class="section-head">
+
+            <div class="section-no">03</div>
+
+            <div>
+                <h2 class="section-title">
+                    Ресурсная структура
+                </h2>
+
+                <p class="section-caption">
+                    Сравнение четырёх культур по теоретическому потенциалу
+                    и выбранному сценарию изъятия.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                CROP INDICATORS
+            </div>
+
+        </div>
+
+
+        <div class="crop-table">
+
+            <div class="crop-table-head">
+                <span>Культура</span>
+                <span>Теоретический потенциал</span>
+                <span>Доля изъятия</span>
+                <span>Результат сценария</span>
+            </div>
+
+
+            {% for crop in result.crops %}
+
+                <article class="crop-row">
+
+                    <div class="crop-identity">
+
+                        <span class="crop-index">
+                            0{{ forloop.counter }}
+                        </span>
+
+                        <span class="crop-name">
+                            {{ crop.name }}
+                        </span>
+
+                    </div>
+
+
+                    <div>
+                        <strong class="crop-potential">
+                            {% if crop.potential is not None %}
+                                {{ crop.potential|floatformat:2 }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+
+                        <span class="crop-unit">
+                            тыс. тонн
+                        </span>
+                    </div>
+
+
+                    <div>
+
+                        <div class="rate-main">
+
+                            {% if crop.removal_share_pct is not None %}
+                                <span>
+                                    {{ crop.removal_share_pct|floatformat:1 }}%
+                                </span>
+
+                                <span>изъятие</span>
+                            {% else %}
+                                <span>Не установлено</span>
+                            {% endif %}
+
+                        </div>
+
+
+                        {% if crop.removal_share_pct is not None %}
+
+                            <div class="rate-track">
+                                <div class="rate-fill"
+                                     style="width: {{ crop.removal_share_pct }}%;">
+                                </div>
+                            </div>
+
+                        {% else %}
+
+                            <div class="rate-unknown"></div>
+
+                        {% endif %}
+
+
+                        {% if crop.status_code != "calculated" %}
+                            <span class="crop-status">
+                                {{ crop.status_name }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="crop-outputs">
+
+                        <div>
+                            <span class="crop-output-label">
+                                Изъятие
+                            </span>
+
+                            <strong class="crop-output-value">
+                                {% if crop.removed is not None %}
+                                    {{ crop.removed|floatformat:2 }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </strong>
+                        </div>
+
+
+                        <div>
+                            <span class="crop-output-label">
+                                На поле
+                            </span>
+
+                            <strong class="crop-output-value">
+                                {% if crop.retained is not None %}
+                                    {{ crop.retained|floatformat:2 }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% if not result.all_four_results_available %}
+
+            <div class="notice">
+
+                <span class="notice-mark">!</span>
+
+                <div>
+                    <strong>Ограничение исходных коэффициентов</strong>
+
+                    Для сои в рассматриваемой методике коэффициент изъятия
+                    пока не установлен. Её теоретический потенциал
+                    отображается, но объём сценарного изъятия
+                    не рассчитывается.
+                </div>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- СЦЕНАРНАЯ АНАЛИТИКА -->
+
+    <section class="section" id="analytics">
+
+        <div class="section-head">
+
+            <div class="section-no">04</div>
+
+            <div>
+                <h2 class="section-title">
+                    Сценарии в сравнении
+                </h2>
+
+                <p class="section-caption">
+                    Динамика и региональные различия расчётного потенциала.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                SCENARIO ANALYSIS
+            </div>
+
+        </div>
+
+
+        <div class="chart-grid">
+
+            <article class="chart-card wide">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">ИССЛЕДОВАНИЕ 01</div>
+
+                        <h3>
+                            Динамика условного изъятия
+                        </h3>
+
+                        <p>
+                            Постоянная выборка: 57 регионов.
+                            Доступные годы наблюдений.
+                        </p>
+                    </div>
+
+                    <span class="chart-period">2015 / 2020–24</span>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/16_scenario_dynamics.png' %}"
+                   data-lightbox
+                   data-alt="Динамика сценарной оценки изъятия">
+
+                    <img
+                        src="{% static 'dashboard/charts/16_scenario_dynamics.png' %}"
+                        alt="Динамика условно изымаемой массы"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Открыть график в полном размере →
+                </span>
+
+            </article>
+
+
+            <article class="chart-card">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">ИССЛЕДОВАНИЕ 02</div>
+
+                        <h3>
+                            Сравнение сценариев
+                        </h3>
+
+                        <p>
+                            Сопоставление трёх вариантов за 2024 год.
+                        </p>
+                    </div>
+
+                    <span class="chart-period">2024</span>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/17_scenario_comparison_2024.png' %}"
+                   data-lightbox
+                   data-alt="Сравнение сценариев за 2024 год">
+
+                    <img
+                        src="{% static 'dashboard/charts/17_scenario_comparison_2024.png' %}"
+                        alt="Сравнение сценариев"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Открыть график в полном размере →
+                </span>
+
+            </article>
+
+
+            <article class="chart-card">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">ИССЛЕДОВАНИЕ 03</div>
+
+                        <h3>
+                            Рейтинг регионов
+                        </h3>
+
+                        <p>
+                            Лидеры опорного сценария за 2024 год.
+                        </p>
+                    </div>
+
+                    <span class="chart-period">TOP 10</span>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/18_top_regions_reference_2024.png' %}"
+                   data-lightbox
+                   data-alt="Топ десять регионов по опорному сценарию">
+
+                    <img
+                        src="{% static 'dashboard/charts/18_top_regions_reference_2024.png' %}"
+                        alt="Рейтинг десяти регионов"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Открыть график в полном размере →
+                </span>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- КЛАСТЕРИЗАЦИЯ -->
+
+    <section class="section" id="clustering">
+
+        <div class="section-head">
+
+            <div class="section-no">05</div>
+
+            <div>
+                <h2 class="section-title">
+                    Типология регионов
+                </h2>
+
+                <p class="section-caption">
+                    Результаты кластеризации по структуре расчётной биомассы
+                    за 2024 год.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                K-MEANS / HELLINGER / K=3
+            </div>
+
+        </div>
+
+
+        <div class="chart-grid">
+
+            <article class="chart-card">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">01 / РАСПРЕДЕЛЕНИЕ</div>
+                        <h3>Численность кластеров</h3>
+                        <p>50 регионов в модели.</p>
+                    </div>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/13_cluster_sizes_k3_2024.png' %}"
+                   data-lightbox
+                   data-alt="Численность кластеров">
+
+                    <img
+                        src="{% static 'dashboard/charts/13_cluster_sizes_k3_2024.png' %}"
+                        alt="Размеры кластеров"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Увеличить изображение →
+                </span>
+
+            </article>
+
+
+            <article class="chart-card">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">02 / РЕСУРСНЫЕ ПРОФИЛИ</div>
+                        <h3>Структура культур</h3>
+                        <p>Средние доли культур в группах.</p>
+                    </div>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/14_cluster_profiles_k3_2024.png' %}"
+                   data-lightbox
+                   data-alt="Средняя структура культур по кластерам">
+
+                    <img
+                        src="{% static 'dashboard/charts/14_cluster_profiles_k3_2024.png' %}"
+                        alt="Профили трёх кластеров"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Увеличить изображение →
+                </span>
+
+            </article>
+
+
+            <article class="chart-card wide">
+
+                <div class="chart-meta">
+                    <div>
+                        <div class="chart-no">03 / РЕГИОНАЛЬНАЯ СТРУКТУРА</div>
+                        <h3>Состав растительных остатков</h3>
+                        <p>Тепловая карта по 50 регионам и четырём культурам.</p>
+                    </div>
+                </div>
+
+
+                <a class="chart-preview"
+                   href="{% static 'dashboard/charts/15_region_composition_k3_2024.png' %}"
+                   data-lightbox
+                   data-alt="Тепловая карта структуры региональных остатков">
+
+                    <img
+                        src="{% static 'dashboard/charts/15_region_composition_k3_2024.png' %}"
+                        alt="Региональная тепловая карта"
+                        loading="lazy">
+
+                </a>
+
+                <span class="chart-link">
+                    Увеличить изображение →
+                </span>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- МЕТОДИКА -->
+
+    <section class="section" id="methodology">
+
+        <div class="section-head">
+
+            <div class="section-no">06</div>
+
+            <div>
+                <h2 class="section-title">
+                    Методика исследования
+                </h2>
+
+                <p class="section-caption">
+                    Принципы расчёта, научные допущения и ограничения.
+                </p>
+            </div>
+
+            <div class="section-aside">
+                RESEARCH NOTES
+            </div>
+
+        </div>
+
+
+        <details class="methodology">
+
+            <summary>
+                Читать методологические пояснения
+            </summary>
+
+            <div class="methodology-content">
+
+                <p>
+                    <strong>Теоретический потенциал.</strong>
+                    Расчётная масса сухих надземных растительных остатков,
+                    определённая на основе исходной статистики
+                    и литературных коэффициентов.
+                </p>
+
+                <p>
+                    <strong>Сценарное изъятие.</strong>
+                    Рассчитывается на основе выбранной доли изъятия.
+                    Нижний и верхний сценарии используют границы
+                    литературных диапазонов; опорный сценарий —
+                    значения, применённые в оценке Scarlat et al. (2010).
+                </p>
+
+                <p>
+                    <strong>Масса на поле.</strong>
+                    Представляет расчётную разницу между теоретическим
+                    потенциалом и условно изымаемой массой.
+                </p>
+
+                <p>
+                    <strong>Ограничения.</strong>
+                    Литературные коэффициенты не являются локальными
+                    агрономическими нормативами для российских регионов.
+                    Фактическая доступность биомассы зависит от почвы,
+                    климата, агротехники, логистики и способа переработки.
+                </p>
+
+                <p>
+                    Для сои в текущей версии не установлен подтверждённый
+                    коэффициент изъятия. Поэтому её теоретический потенциал
+                    показывается отдельно, без вымышленного сценарного значения.
+                </p>
+
+            </div>
+
+        </details>
+
+    </section>
+
+
+    <footer class="site-footer">
+        <span>AgroScenario · Research atlas</span>
+        <span>Региональный потенциал растительной биомассы</span>
+        <span>2015 / 2020–2024</span>
+    </footer>
+
+</main>
+
+
+<a href="#top" class="back-to-top" title="Наверх">↑</a>
+
+
+<dialog class="chart-dialog" id="chart-dialog">
+
+    <div class="dialog-toolbar">
+        <span class="dialog-title" id="dialog-title">
+            Просмотр графика
+        </span>
+
+        <button class="dialog-close"
+                type="button"
+                id="dialog-close"
+                aria-label="Закрыть">
+            ×
+        </button>
+    </div>
+
+    <img id="dialog-image" src="" alt="Увеличенный график">
+
+</dialog>
+
+
+<script src="{% static 'dashboard/js/dashboard.js' %}"></script>
+
+</body>
+</html>
