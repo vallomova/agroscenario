@@ -1,0 +1,14 @@
+﻿,wheat_area_total_th_ha,wheat_production_th_t,wheat_yield_winter_c_ha,wheat_yield_spring_c_ha,sunflower_area_th_ha,sunflower_production_th_t,sunflower_yield_c_ha,soy_area_th_ha,soy_production_th_t,soy_yield_c_ha,rapeseed_area_th_ha,rapeseed_production_th_t,rapeseed_yield_c_ha
+wheat_area_total_th_ha,77,76,77,76,70,68,77,65,65,77,75,75,77
+wheat_production_th_t,76,78,78,77,71,69,78,66,66,78,76,76,78
+wheat_yield_winter_c_ha,77,78,84,83,76,74,83,71,71,84,82,82,83
+wheat_yield_spring_c_ha,76,77,83,83,75,73,82,70,70,83,81,81,82
+sunflower_area_th_ha,70,71,76,75,77,75,76,68,68,77,74,74,76
+sunflower_production_th_t,68,69,74,73,75,75,74,67,67,75,72,72,74
+sunflower_yield_c_ha,77,78,83,82,76,74,84,71,71,84,81,81,82
+soy_area_th_ha,65,66,71,70,68,67,71,72,72,72,69,69,71
+soy_production_th_t,65,66,71,70,68,67,71,72,72,72,69,69,71
+soy_yield_c_ha,77,78,84,83,77,75,84,72,72,85,82,82,83
+rapeseed_area_th_ha,75,76,82,81,74,72,81,69,69,82,82,82,81
+rapeseed_production_th_t,75,76,82,81,74,72,81,69,69,82,82,82,81
+rapeseed_yield_c_ha,77,78,83,82,76,74,82,71,71,83,81,81,83
