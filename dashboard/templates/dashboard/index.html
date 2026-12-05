@@ -26,9 +26,6 @@
             <span class="wordmark-sub">Research atlas</span>
         </a>
 
-        <div class="issue-meta">
-            FIELD RESEARCH · 01 / 2026
-        </div>
 
     </div>
 
@@ -68,9 +65,8 @@
             </h1>
 
             <p class="hero-description">
-                AgroScenario исследует теоретический потенциал
-                сельскохозяйственной биомассы, выявляет различия между
-                регионами и позволяет сравнивать сценарии её использования.
+                Оценка потенциала сельскохозяйственных остатков
+                и сценариев их использования по регионам России.
             </p>
 
         </div>
@@ -83,8 +79,7 @@
             </div>
 
             <div class="hero-aside-title">
-                Региональный анализ
-                сельскохозяйственных остатков
+                Сельскохозяйственные остатки России
             </div>
 
             <div class="hero-facts">
@@ -130,7 +125,7 @@
                 </h2>
 
                 <p class="section-caption">
-                    Выберите территорию и условия моделирования.
+                    Регион, год и сценарий расчёта.
                 </p>
             </div>
 
@@ -316,15 +311,12 @@
                         {% endif %}
                     </strong>
 
-                    <div class="primary-unit">
-                        тыс. тонн · по культурам с рассчитанным коэффициентом
-                    </div>
+                    <div class="primary-unit">тыс. тонн</div>
                 </div>
 
 
                 <div class="primary-footnote">
-                    Сценарный расчёт для выбранной территории и года.
-                    Это не оценка фактически собираемого сырья.
+                    Расчётная оценка, а не объём фактически собранного сырья.
                 </div>
 
             </div>
@@ -346,9 +338,7 @@
                         {% endif %}
                     </strong>
 
-                    <div class="secondary-unit">
-                        тыс. тонн · по культурам с рассчитанным сценарием
-                    </div>
+                    <div class="secondary-unit">тыс. тонн</div>
 
                 </div>
 
@@ -367,9 +357,7 @@
                         {% endif %}
                     </strong>
 
-                    <div class="secondary-unit">
-                        тыс. тонн · рассчитанные культуры
-                    </div>
+                    <div class="secondary-unit">тыс. тонн</div>
 
                 </div>
 
@@ -392,13 +380,11 @@
 
                     <p>
                         {% if result.soy_status_code == "calculated" and result.soy_removal_share == 0 %}
-                            В базовом сценарии для сои принято отсутствие
-                            изъятия (0%). Её потенциал показан отдельно,
-                            чтобы сохранять сопоставимость итогов по трём культурам.
+                            В базовом сценарии для сои принято 0% изъятия.
+                            Её потенциал показан отдельно для сопоставимости итогов.
                         {% else %}
-                            Теоретическая оценка известна, но коэффициент
-                            изъятия не установлен. Поэтому масса сои не включена
-                            в основные сценарные суммы.
+                            Коэффициент изъятия для сои не установлен. Её потенциал
+                            показан отдельно и не включён в сценарные суммы.
                         {% endif %}
                     </p>
                 </div>
@@ -432,33 +418,15 @@
         </div>
 
 
-        {% if not result.all_four_results_available %}
-
+        {% if not result.all_four_results_available and not result.potential_excluded_from_comparable %}
             <div class="notice">
-
                 <span class="notice-mark">!</span>
-
                 <div>
-                    <strong>
-                        Расчёт неполный
-                    </strong>
-
-                    Сценарные результаты рассчитаны для
-                    {{ result.complete_count }} из {{ result.culture_count }}
-                    исследуемых культур.
-
-                    {% if result.excluded_crops %}
-                        Для {{ result.excluded_crops|join:", " }}
-                        теоретический потенциал известен, но коэффициент
-                        изъятия не установлен.
-                    {% endif %}
-
-                    Неизвестные значения и коэффициенты не заменяются нулями.
-                    Сумма изъятия учитывает только культуры с полным результатом.
+                    <strong>Расчёт неполный</strong>
+                    Для части культур коэффициент изъятия не установлен;
+                    такие значения не заменяются нулями.
                 </div>
-
             </div>
-
         {% endif %}
 
     </section>
@@ -476,8 +444,7 @@
                     Региональный профиль
                 </h2>
                 <p class="section-caption">
-                    Положение территории в рейтинге и сравнение
-                    структуры биомассы со средним профилем кластера.
+                    Рейтинг, кластер и структура культур региона.
                 </p>
             </div>
 
@@ -526,7 +493,7 @@
                     <div class="regional-cluster-card">
                         <div>
                             <span class="regional-stat-label">
-                                Типология региона · 2024
+                                Кластеризация · 2024
                             </span>
                             <strong class="regional-cluster-number">
                                 Кластер {{ regional_profile.cluster }}
@@ -565,9 +532,6 @@
                 <div class="regional-comparison-card">
                     <div class="regional-comparison-heading">
                         <div>
-                            <span class="regional-stat-label">
-                                COMPOSITION ANALYSIS
-                            </span>
                             <h3>Структура биомассы региона и кластера</h3>
                             <p>
                                 Сравнение долей культур в процентах.
@@ -653,11 +617,9 @@
             <div>
                 <h2 class="section-title">Сравнение регионов</h2>
                 <p class="section-caption">
-                    Сопоставление теоретического потенциала и структуры
-                    растительных остатков двух территорий за 2024 год.
+                    Потенциал и доли четырёх культур в двух регионах.
                 </p>
             </div>
-            <div class="section-aside">REGIONAL COMPARISON</div>
         </div>
 
         <form method="get" class="comparison-form">
@@ -784,9 +746,6 @@
                 </div>
 
                 <div class="regional-comparison-card">
-                    <span class="regional-stat-label">
-                        CROP STRUCTURE / 2024
-                    </span>
                     <h3>Сравнение структуры культур</h3>
 
                     <div class="regional-legend">
@@ -859,19 +818,156 @@
                 </h2>
 
                 <p class="section-caption">
-                    Сравнение четырёх культур по теоретическому потенциалу
-                    и выбранному сценарию изъятия.
+                    Потенциал и расчётное изъятие по четырём культурам.
                 </p>
             </div>
 
-            <div class="section-aside">
-                CROP INDICATORS
-            </div>
 
         </div>
 
 
-        <div class="crop-table">
+        <!-- ИНТЕРАКТИВНАЯ СТРУКТУРА БИОМАССЫ -->
+
+        <div class="crop-explorer" id="crop-explorer">
+
+            <div class="crop-explorer-visual">
+                <div class="crop-donut"
+                     id="crop-donut"
+                     role="button"
+                     tabindex="0"
+                     aria-label="Выбор культуры по диаграмме">
+
+                    <div class="crop-donut-center">
+                        <strong id="crop-chart-total">—</strong>
+                        <span>тыс. тонн</span>
+                        <small>известный потенциал</small>
+                    </div>
+
+                </div>
+
+                <p class="crop-explorer-note">
+                    Выбери культуру — диаграмма, показатели и 3D-модель обновятся.
+                </p>
+            </div>
+
+            <div class="crop-explorer-details">
+
+                <h3 id="crop-detail-name">Выбери культуру</h3>
+
+                <p id="crop-detail-status">
+                    Показатели выбранной культуры.
+                </p>
+
+                <div class="crop-detail-grid">
+
+                    <div class="crop-detail-item">
+                        <span>Теоретический потенциал</span>
+                        <strong id="crop-detail-potential">—</strong>
+                        <small>тыс. тонн</small>
+                    </div>
+
+                    <div class="crop-detail-item">
+                        <span>Доля в структуре</span>
+                        <strong id="crop-detail-share">—</strong>
+                    </div>
+
+                    <div class="crop-detail-item">
+                        <span>Доля изъятия</span>
+                        <strong id="crop-detail-removal">—</strong>
+                    </div>
+
+                    <div class="crop-detail-item">
+                        <span>Условно изымается</span>
+                        <strong id="crop-detail-removed">—</strong>
+                        <small>тыс. тонн</small>
+                    </div>
+
+                    <div class="crop-detail-item crop-detail-wide">
+                        <span>Остаётся на поле</span>
+                        <strong id="crop-detail-retained">—</strong>
+                        <small>тыс. тонн</small>
+                    </div>
+
+                </div>
+
+                <div class="crop-legend" id="crop-legend"
+                     aria-label="Выбрать культуру">
+
+                    {% for crop in result.crops %}
+                        <button
+                            type="button"
+                            class="crop-chip"
+                            data-crop-index="{{ forloop.counter0 }}"
+                            aria-pressed="false">
+
+                            <span class="crop-chip-swatch crop-swatch-{{ crop.code }}"></span>
+
+                            <span>{{ crop.name }}</span>
+
+                            <strong data-crop-share>—</strong>
+                        </button>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {{ result.crops|json_script:"crop-chart-data" }}
+
+        <div class="crop-model-card" id="crop-3d-viewer">
+            <div class="crop-model-heading">
+                <div>
+                    <h3>Объёмная модель культуры</h3>
+                    <p>Вращай модель, приближай и нажимай на её части.</p>
+                </div>
+                <div class="crop-model-actions">
+                    <button class="model-reset" type="button" id="crop-model-soil-toggle">
+                        Скрыть почву
+                    </button>
+                    <button class="model-reset" type="button" id="crop-model-reset">
+                        Сбросить вид
+                    </button>
+                </div>
+            </div>
+
+            <div class="crop-model-layout">
+                <div class="crop-model-stage" id="crop-model-stage">
+                    <div class="crop-model-fallback" id="crop-model-fallback">
+                        Подготовка 3D-сцены…
+                    </div>
+                    <div class="crop-model-controls-hint">
+                        Перетаскивание — вращение · Колесо — масштаб · Нажатие — осмотр части
+                    </div>
+                </div>
+
+                <aside class="crop-model-details" aria-live="polite">
+                    <span class="model-current-label">Выбранная культура</span>
+                    <h4 id="crop-model-crop-name">—</h4>
+                    <div class="crop-model-potential">
+                        <span>Теоретический потенциал</span>
+                        <strong id="crop-3d-potential">—</strong>
+                        <small>тыс. тонн</small>
+                    </div>
+                    <div class="model-part-info">
+                        <span>Элемент модели</span>
+                        <strong id="crop-model-part-title">Выбери часть растения</strong>
+                        <p id="crop-model-part-description">
+                            Нажми на корни, стебель, листья или соцветие, чтобы узнать больше.
+                        </p>
+                    </div>
+                    <p class="model-disclaimer">
+                        Схематическая визуализация. Форма и размеры модели не являются
+                        измерениями и не участвуют в расчёте потенциала.
+                    </p>
+                </aside>
+            </div>
+        </div>
+
+        <details class="crop-table-details">
+            <summary>Подробные значения по культурам</summary>
+            <div class="crop-table">
 
             <div class="crop-table-head">
                 <span>Культура</span>
@@ -991,27 +1087,8 @@
 
             {% endfor %}
 
-        </div>
-
-
-        {% if not result.all_four_results_available %}
-
-            <div class="notice">
-
-                <span class="notice-mark">!</span>
-
-                <div>
-                    <strong>Ограничение исходных коэффициентов</strong>
-
-                    Для сои в рассматриваемой методике коэффициент изъятия
-                    пока не установлен. Её теоретический потенциал
-                    отображается, но объём сценарного изъятия
-                    не рассчитывается.
-                </div>
-
             </div>
-
-        {% endif %}
+        </details>
 
     </section>
 
@@ -1030,13 +1107,10 @@
                 </h2>
 
                 <p class="section-caption">
-                    Динамика и региональные различия расчётного потенциала.
+                    Тренды, сценарии и рейтинг регионов.
                 </p>
             </div>
 
-            <div class="section-aside">
-                SCENARIO ANALYSIS
-            </div>
 
         </div>
 
@@ -1053,10 +1127,7 @@
                             Динамика условного изъятия
                         </h3>
 
-                        <p>
-                            Постоянная выборка: 57 регионов.
-                            Доступные годы наблюдений.
-                        </p>
+                        <p>Постоянная выборка из 57 регионов.</p>
                     </div>
 
                     <span class="chart-period">2015 / 2020–24</span>
@@ -1075,9 +1146,7 @@
 
                 </a>
 
-                <span class="chart-link">
-                    Открыть график в полном размере →
-                </span>
+                <span class="chart-link">Увеличить график</span>
 
             </article>
 
@@ -1092,9 +1161,7 @@
                             Сравнение сценариев
                         </h3>
 
-                        <p>
-                            Сопоставление трёх вариантов за 2024 год.
-                        </p>
+                        <p>Три варианта за 2024 год.</p>
                     </div>
 
                     <span class="chart-period">2024</span>
@@ -1113,9 +1180,7 @@
 
                 </a>
 
-                <span class="chart-link">
-                    Открыть график в полном размере →
-                </span>
+                <span class="chart-link">Увеличить график</span>
 
             </article>
 
@@ -1130,12 +1195,10 @@
                             Рейтинг регионов
                         </h3>
 
-                        <p>
-                            Лидеры опорного сценария за 2024 год.
-                        </p>
+                        <p>Лидеры опорного сценария, 2024 год.</p>
                     </div>
 
-                    <span class="chart-period">TOP 10</span>
+                    <span class="chart-period">2024</span>
                 </div>
 
 
@@ -1151,9 +1214,7 @@
 
                 </a>
 
-                <span class="chart-link">
-                    Открыть график в полном размере →
-                </span>
+                <span class="chart-link">Увеличить график</span>
 
             </article>
 
@@ -1176,109 +1237,78 @@
                 </h2>
 
                 <p class="section-caption">
-                    Результаты кластеризации по структуре расчётной биомассы
-                    за 2024 год.
+                    Три группы регионов по структуре биомассы, 2024 год.
                 </p>
             </div>
 
-            <div class="section-aside">
-                K-MEANS / HELLINGER / K=3
-            </div>
 
         </div>
 
 
-        <div class="chart-grid">
+        <div class="cluster-explorer" id="cluster-explorer">
+            <div class="cluster-tabs" role="tablist" aria-label="Материалы кластеризации">
+                <button type="button" class="cluster-tab is-active" role="tab"
+                        id="cluster-tab-sizes" aria-selected="true"
+                        aria-controls="cluster-panel-sizes" data-cluster-tab="sizes">
+                    Размеры групп
+                </button>
+                <button type="button" class="cluster-tab" role="tab"
+                        id="cluster-tab-profiles" aria-selected="false"
+                        aria-controls="cluster-panel-profiles" data-cluster-tab="profiles"
+                        tabindex="-1">
+                    Профили культур
+                </button>
+                <button type="button" class="cluster-tab" role="tab"
+                        id="cluster-tab-map" aria-selected="false"
+                        aria-controls="cluster-panel-map" data-cluster-tab="map"
+                        tabindex="-1">
+                    Карта регионов
+                </button>
+            </div>
 
-            <article class="chart-card">
-
-                <div class="chart-meta">
-                    <div>
-                        <div class="chart-no">01 / РАСПРЕДЕЛЕНИЕ</div>
-                        <h3>Численность кластеров</h3>
-                        <p>50 регионов в модели.</p>
-                    </div>
+            <article class="cluster-panel is-active" id="cluster-panel-sizes"
+                     role="tabpanel" aria-labelledby="cluster-tab-sizes" data-cluster-panel="sizes">
+                <div class="cluster-panel-copy">
+                    <h3>Численность кластеров</h3>
+                    <p>В модели — 50 регионов, распределённых по трём группам.</p>
                 </div>
-
-
                 <a class="chart-preview"
                    href="{% static 'dashboard/charts/13_cluster_sizes_k3_2024.png' %}"
-                   data-lightbox
-                   data-alt="Численность кластеров">
-
-                    <img
-                        src="{% static 'dashboard/charts/13_cluster_sizes_k3_2024.png' %}"
-                        alt="Размеры кластеров"
-                        loading="lazy">
-
+                   data-lightbox data-alt="Численность трёх кластеров за 2024 год">
+                    <img src="{% static 'dashboard/charts/13_cluster_sizes_k3_2024.png' %}"
+                         alt="Размеры трёх кластеров" loading="lazy">
                 </a>
-
-                <span class="chart-link">
-                    Увеличить изображение →
-                </span>
-
             </article>
 
-
-            <article class="chart-card">
-
-                <div class="chart-meta">
-                    <div>
-                        <div class="chart-no">02 / РЕСУРСНЫЕ ПРОФИЛИ</div>
-                        <h3>Структура культур</h3>
-                        <p>Средние доли культур в группах.</p>
-                    </div>
+            <article class="cluster-panel" id="cluster-panel-profiles"
+                     role="tabpanel" aria-labelledby="cluster-tab-profiles"
+                     data-cluster-panel="profiles" hidden>
+                <div class="cluster-panel-copy">
+                    <h3>Ресурсные профили</h3>
+                    <p>Средние доли пшеницы, подсолнечника, сои и рапса в группах.</p>
                 </div>
-
-
                 <a class="chart-preview"
                    href="{% static 'dashboard/charts/14_cluster_profiles_k3_2024.png' %}"
-                   data-lightbox
-                   data-alt="Средняя структура культур по кластерам">
-
-                    <img
-                        src="{% static 'dashboard/charts/14_cluster_profiles_k3_2024.png' %}"
-                        alt="Профили трёх кластеров"
-                        loading="lazy">
-
+                   data-lightbox data-alt="Средняя структура культур по трём кластерам">
+                    <img src="{% static 'dashboard/charts/14_cluster_profiles_k3_2024.png' %}"
+                         alt="Профили культур трёх кластеров" loading="lazy">
                 </a>
-
-                <span class="chart-link">
-                    Увеличить изображение →
-                </span>
-
             </article>
 
-
-            <article class="chart-card wide">
-
-                <div class="chart-meta">
-                    <div>
-                        <div class="chart-no">03 / РЕГИОНАЛЬНАЯ СТРУКТУРА</div>
-                        <h3>Состав растительных остатков</h3>
-                        <p>Тепловая карта по 50 регионам и четырём культурам.</p>
-                    </div>
+            <article class="cluster-panel" id="cluster-panel-map"
+                     role="tabpanel" aria-labelledby="cluster-tab-map"
+                     data-cluster-panel="map" hidden>
+                <div class="cluster-panel-copy">
+                    <h3>Региональная структура</h3>
+                    <p>Тепловая карта состава биомассы по 50 регионам и четырём культурам.</p>
                 </div>
-
-
                 <a class="chart-preview"
                    href="{% static 'dashboard/charts/15_region_composition_k3_2024.png' %}"
-                   data-lightbox
-                   data-alt="Тепловая карта структуры региональных остатков">
-
-                    <img
-                        src="{% static 'dashboard/charts/15_region_composition_k3_2024.png' %}"
-                        alt="Региональная тепловая карта"
-                        loading="lazy">
-
+                   data-lightbox data-alt="Тепловая карта структуры региональных остатков">
+                    <img src="{% static 'dashboard/charts/15_region_composition_k3_2024.png' %}"
+                         alt="Региональная тепловая карта" loading="lazy">
                 </a>
-
-                <span class="chart-link">
-                    Увеличить изображение →
-                </span>
-
             </article>
-
         </div>
 
     </section>
@@ -1298,13 +1328,10 @@
                 </h2>
 
                 <p class="section-caption">
-                    Принципы расчёта, научные допущения и ограничения.
+                    Допущения, источники и ограничения расчётов.
                 </p>
             </div>
 
-            <div class="section-aside">
-                RESEARCH NOTES
-            </div>
 
         </div>
 
@@ -1312,7 +1339,7 @@
         <details class="methodology">
 
             <summary>
-                Читать методологические пояснения
+                Раскрыть методику
             </summary>
 
             <div class="methodology-content">
@@ -1392,6 +1419,15 @@
 
 
 <script src="{% static 'dashboard/js/dashboard.js' %}"></script>
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module" src="{% static 'dashboard/js/crop-model.js' %}"></script>
 
 </body>
 </html>
